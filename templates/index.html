@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Weather App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    height: 100vh;
+    background: linear-gradient(-45deg, #0f2027, #2c5364, #1c92d2, #f2fcfe);
+    background-size: 400% 400%;
+    animation: gradient 10s ease infinite;
+    color: white;
+    text-align: center;
+}
+
+/* animation */
+@keyframes gradient {
+    0% {background-position: 0%}
+    50% {background-position: 100%}
+    100% {background-position: 0%}
+}
+
+.light {
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    color: black;
+}
+
+.container {
+    padding-top: 50px;
+}
+
+input {
+    padding: 12px;
+    border-radius: 30px;
+    border: none;
+    width: 250px;
+    outline: none;
+}
+
+button {
+    padding: 12px 20px;
+    border-radius: 30px;
+    border: none;
+    margin: 5px;
+    background: #00c6ff;
+    color: white;
+    cursor: pointer;
+}
+
+.card {
+    margin: 30px auto;
+    padding: 25px;
+    width: 300px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+}
+
+.forecast {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.day {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 10px;
+}
+</style>
+
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+            window.location.href = `/location?lat=${lat}&lon=${lon}`;
+        });
+    } else {
+        alert("Location not supported");
+    }
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🌦️ Weather App</h2>
+
+    <form method="post">
+        <input type="text" name="city" placeholder="Search city...">
+        <button>Search</button>
+    </form>
+
+    <button onclick="getLocation()">📍 Use My Location</button>
+    <button onclick="toggleTheme()">🌙 Toggle</button>
+
+    {% if weather %}
+    <div class="card">
+        <h3>{{ weather.city }}</h3>
+        <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png">
+        <h1>{{ weather.temp }}°C</h1>
+        <p>{{ weather.desc }}</p>
+    </div>
+
+    <div class="forecast">
+        {% for f in forecast %}
+        <div class="day">
+            <img src="http://openweathermap.org/img/wn/{{ f.icon }}@2x.png">
+            <p>{{ f.temp }}°</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
